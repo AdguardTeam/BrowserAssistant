@@ -80,7 +80,8 @@ as workflow artifacts.
 Triggered manually via `workflow_dispatch` with a `tag` input
 (`v1.2.0` or `v1.2.0-beta.1`). Calls
 `create-release-pr.yml` to open a release PR that finalizes
-`CHANGELOG.md`.
+`CHANGELOG.md`. The Actions run list shows the requested tag with the
+workflow name, for example `Prepare release v1.2.0-beta.1`.
 
 When the release PR is merged to `master`, `publish-release.yml` takes
 over.
