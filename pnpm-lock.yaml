@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@adguard/assistant':
-        specifier: ^4.4.15
-        version: 4.4.15
+        specifier: ^4.4.17
+        version: 4.4.17
       '@adguard/translate':
         specifier: ^0.2.5
         version: 0.2.6
@@ -174,8 +174,8 @@ importers:
 
 packages:
 
-  '@adguard/assistant@4.4.15':
-    resolution: {integrity: sha512-WbZ465POF3aS+n0bTR16yA1dZTYTkxwKc1vvTlgTndPN64LulEFO2EtQ+D3Mm5Kl5fo8k/xxU1Ognn36QDyqpA==}
+  '@adguard/assistant@4.4.17':
+    resolution: {integrity: sha512-4nfrOMLWQrq9kN0rja2mzx06BR/JqhTsK3Z7QbC2x8PeW9rJ+pllZQcAEVy4Wnavu/LgYookn8KjrNB3atuNTw==}
     engines: {node: '>=22.12', pnpm: '>=10.33.4 <11'}
 
   '@adguard/translate@0.2.6':
@@ -3283,7 +3283,7 @@ packages:
 
 snapshots:
 
-  '@adguard/assistant@4.4.15': {}
+  '@adguard/assistant@4.4.17': {}
 
   '@adguard/translate@0.2.6': {}
 
