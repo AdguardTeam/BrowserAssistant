@@ -3,8 +3,9 @@
 AdGuard Browser Assistant is deployed via GitHub Actions. There is no
 server infrastructure — deployment means publishing build artifacts
 (signed CRX/XPI/ZIP files) to static file servers, submitting to browser
-stores, and preparing a GitHub Release draft on the public
-`AdguardTeam/BrowserAssistant` mirror for manual publication.
+stores, creating the private GitHub Release of record, and preparing a
+GitHub Release draft on the public `AdguardTeam/BrowserAssistant` mirror for
+manual publication.
 
 > **Channel model:** Tags containing `-beta` (e.g. `v1.2.0-beta.1`) go
 > through the **beta** pipeline. Tags without a pre-release suffix
@@ -36,6 +37,7 @@ stores, and preparing a GitHub Release draft on the public
 | **Chrome Web Store** | `chrome.zip` | beta, release |
 | **Firefox AMO** (listed) | `firefox.zip` + `source.zip` | release only |
 | **Edge Add-ons** | `edge.zip` | release only |
+| **GitHub Release (this repository)** | Channel build assets, published automatically after the shipping jobs | beta, release |
 | **GitHub Release draft** (`AdguardTeam/BrowserAssistant`) | Channel build assets (published manually) | beta, release |
 | **Opera add-ons** | Manual upload (no store API) | release |
 
@@ -108,15 +110,22 @@ manually via `workflow_dispatch`.
 7. **GitHub Release draft** — `create-gh-release.yml` on
    `AdguardTeam/BrowserAssistant` (Octopass), published manually after
    review.
-8. **Beta Firefox (isolated)** — Docker `build-beta-firefox-output`
+8. **Private GitHub Release** — `create-gh-release.yml` in this
+   repository, the release of record. It runs after the store/static jobs
+   succeeded, independently of the approval-gated public draft; it is
+   published (not a draft), so the team always has the released version
+   attached to the source commit. Forward-only: earlier versions are not
+   backfilled.
+9. **Beta Firefox (isolated)** — Docker `build-beta-firefox-output`
    signs via `go-webext`, then static deploy
    `browser-assistant-webext-firefox-beta`, then attaches assets to the
-   GitHub Release draft.
-9. **Slack** — `#adguard-extension-vcs`.
-10. **Manual publication** — review the notes and assets in the
+   GitHub Release draft and to the private release.
+10. **Slack** — `#adguard-extension-vcs`.
+11. **Manual publication** — review the notes and assets in the
     `AdguardTeam/BrowserAssistant` GitHub Release draft and publish it
-    manually. Both channels stay in draft until this step; attaching the
-    signed Firefox beta assets preserves the draft state.
+    manually. The public draft stays unpublished until this step; the private
+    release of record (step 8) is already published. Attaching the signed
+    Firefox beta assets preserves the draft state.
 
 ### Failure recovery
 
@@ -156,7 +165,8 @@ Release PR merged to master
         ├─ beta: deploy-static chrome
         ├─ Chrome Web Store
         ├─ release: AMO listed + Edge Add-ons
-        ├─ create-gh-release.yml
+        ├─ create-gh-release.yml (public draft, approval-gated)
+        ├─ gh-release (private release of record, runs after stores/static)
         └─ beta only (parallel, may be slow):
               build-firefox-beta → static firefox → GH release assets
 ```
@@ -224,7 +234,8 @@ and keys before the first publish.**
 | Chrome Web Store deployer | (via reusable workflow) | `deploy-to-chrome-web-store` |
 
 The public GitHub Release uses Octopass (`id-token: write`) against
-`AdguardTeam/BrowserAssistant`, not `GITHUB_TOKEN` on this private repo.
+`AdguardTeam/BrowserAssistant`, not `GITHUB_TOKEN` on this private repo. The
+private release uses `GITHUB_TOKEN` with `contents: write`.
 
 ### Former Bamboo secret names (reference)
 
