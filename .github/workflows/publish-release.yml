@@ -503,6 +503,7 @@ jobs:
     runs-on: team-extensions
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Send Slack notification
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
@@ -543,6 +544,7 @@ jobs:
     runs-on: team-extensions
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Send Slack notification
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
@@ -567,6 +569,7 @@ jobs:
     runs-on: team-extensions
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Send Slack notification
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
@@ -590,6 +593,7 @@ jobs:
     runs-on: team-extensions
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Send Slack notification
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
@@ -616,6 +620,7 @@ jobs:
     runs-on: team-extensions
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Send Slack notification
         uses: AdGuardSoftwareLimited/actions/actions/slack@master
