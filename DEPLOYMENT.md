@@ -235,7 +235,8 @@ and keys before the first publish.**
 
 The public GitHub Release uses Octopass (`id-token: write`) against
 `AdguardTeam/BrowserAssistant`, not `GITHUB_TOKEN` on this private repo. The
-private release uses `GITHUB_TOKEN` with `contents: write`.
+private release uses `GITHUB_TOKEN` with `contents: write`; its job also grants
+`id-token: write`, which `create-gh-release.yml` declares.
 
 ### Former Bamboo secret names (reference)
 

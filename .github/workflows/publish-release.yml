@@ -405,6 +405,7 @@ jobs:
       prerelease: ${{ needs.build.outputs.channel == 'beta' }}
     permissions:
       contents: write
+      id-token: write
 
   create-release:
     # GitHub Release draft on the public mirror (Octopass), not this private
@@ -463,6 +464,7 @@ jobs:
       prerelease: true
     permissions:
       contents: write
+      id-token: write
 
   notify-success:
     name: Notify (success)
