@@ -20,6 +20,7 @@ manual publication.
   - [Release Preparation](#release-preparation)
   - [Publish Workflow](#publish-workflow)
   - [Mirror](#mirror)
+  - [Merged Branch Cleanup](#merged-branch-cleanup)
 - [Pipeline Flow](#pipeline-flow)
 - [Docker Image](#docker-image)
 - [Build Artifacts](#build-artifacts)
@@ -148,6 +149,18 @@ manually via `workflow_dispatch`.
 
 On every push to `master` and on `v*` tags, mirrors to the public
 `AdguardTeam/BrowserAssistant` repository.
+
+### Merged Branch Cleanup
+
+**File:** `.github/workflows/cleanup-merged-branch.yml`
+
+Triggered when a pull request is closed. Calls the reusable
+`delete-merged-branch.yml` workflow from
+`AdGuardSoftwareLimited/ext-shared-actions`. A merged pull request's head
+branch is deleted unless it matches the keep-list (`release*`, `hotfix*`,
+`master`); a closed-unmerged pull request keeps its branch. The
+`delete_branch_on_merge` repository setting stays disabled, because it is
+all-or-nothing and cannot preserve release branches.
 
 ## Pipeline Flow
 

@@ -67,8 +67,8 @@ source of truth for all filtering state.
 ├── .twosky.json            # Translation service config (base locale: en)
 ├── Dockerfile              # Multi-stage Docker build used by CI
 ├── DEPLOYMENT.md           # Deployment / CI reference
-├── .github/workflows/      # GitHub Actions: ci, prepare-release,
-│                           # publish-release, mirror
+├── .github/workflows/      # GitHub Actions: ci, cleanup-merged-branch,
+│                           # prepare-release, publish-release, mirror
 ├── scripts/                # Build tooling: rspack, manifests, CRX,
 │                           # translations; scripts/ci/ for Docker helpers
 ├── metadata/               # Store listing text and screenshots
