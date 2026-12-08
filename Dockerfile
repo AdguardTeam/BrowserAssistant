@@ -1,8 +1,8 @@
-FROM adguard/extension-builder:22.23--0.4.1--0 AS base
+FROM adguard/extension-builder:22.23--0.4.1--1 AS base
 
 WORKDIR /browser-assistant
 
-ENV npm_config_store_dir=/pnpm-store
+ENV pnpm_config_store_dir=/pnpm-store
 
 # ============================================================================
 # Stage: deps

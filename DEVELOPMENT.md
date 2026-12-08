@@ -16,7 +16,8 @@ code guidelines see `AGENTS.md`.
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) with [pnpm](https://pnpm.io/)
+- [Node.js](https://nodejs.org/) with [pnpm](https://pnpm.io/) 12.26.0 or
+  newer (below 13)
 - `pnpm install`
 
 ## Build

@@ -42,7 +42,7 @@ cat > "$APPROVAL_NOTES_FILE" << EOF
 Build reproduction instructions for Firefox Add-ons Review Team.
 
 Prerequisites: Docker (https://docs.docker.com/get-docker/)
-All build tools (Node.js v22, pnpm v10) are pre-installed in the Docker image.
+All build tools (Node.js v22, pnpm v12.26.0) are pre-installed in the Docker image.
 
 To build the RELEASE version:
 

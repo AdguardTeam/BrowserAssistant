@@ -10,3 +10,9 @@ minimumReleaseAgeExclude:
 # tree. The key must be camelCase here; the kebab-case form is
 # silently ignored by the resolver.
 autoInstallPeers: false
+
+# Only husky declares install scripts in this tree. Keep its scripts
+# disabled to preserve the pnpm 10 behaviour, which ignored this build.
+# Every key must be listed: pnpm 12 fails the install on unlisted builds.
+allowBuilds:
+  husky: false
