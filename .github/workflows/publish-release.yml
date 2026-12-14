@@ -204,6 +204,101 @@ jobs:
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
 
+      # Show the reviewer what the release contains before the deploy jobs
+      # that ship these files can run. The approvals sit on the deploy
+      # environments: `beta-static` (Chrome half; the beta Firefox half
+      # comes from `build-firefox-beta`), `chrome-webstore-*`,
+      # `firefox-amo-release`, `edge-addons-release` and `github-release`.
+      # All of them except the parallel beta Firefox deploy need this job,
+      # so the annotations and the summary are in place first; `gh-release`
+      # (private release of record) has no environment. The shared action
+      # maps every input to `env:`; only `extra-summary-rows` is rendered
+      # raw, so it stays trusted configuration (channel, coverage, job
+      # names). A real failure stops the release on purpose: an approval
+      # must not proceed without the preview.
+      - name: Resolve release preview
+        id: preview
+        shell: bash
+        env:
+          CHANNEL: ${{ needs.tag.outputs.release-channel }}
+          TAG_VERSION: ${{ needs.tag.outputs.version }}
+        run: |
+          set -euo pipefail
+          # The stores receive the numeric manifest version, which the tag
+          # hides on beta: `1.4.27-beta.1` becomes `1.4.27.1`, the beta number
+          # as a fourth component (scripts/helpers.ts). The CRX updater
+          # manifest carries that exact version, so read it there instead of
+          # re-deriving the mapping. The tag version is the fallback: the
+          # action's required version input must never be empty.
+          version=""
+          if [[ -f artifacts/files/update.xml ]]; then
+            # Match the `updatecheck` element only: the XML declaration on
+            # the first line also carries a `version='1.0'` attribute.
+            version="$(sed -n "s/.*<updatecheck[^>]* version='\([^']*\)'.*/\1/p" artifacts/files/update.xml | head -n 1)"
+          fi
+          version="${version:-${TAG_VERSION}}"
+          # One selector per published file, not the directory: the action
+          # warns for a selector that does not exist, so a missing artifact is
+          # reported before the approval, while a directory scan would hide
+          # it. The list is hand-maintained: add a newly published artifact
+          # here. On release, `approval-notes.txt` is a real release asset:
+          # the `release-assets-*` artifact is attached to the private release
+          # of record and to the public draft, and the file goes to AMO as the
+          # approval notes, so it stays in the list. The beta Firefox files
+          # come from the parallel `build-firefox-beta` job and cannot be
+          # selected from this workspace; Coverage names that job instead.
+          case "$CHANNEL" in
+            beta)
+              files="$(printf '%s\n' \
+                artifacts/files/chrome.crx \
+                artifacts/files/chrome.zip \
+                artifacts/files/update.xml)"
+              coverage="Chrome artifacts produced by this job; Firefox beta artifacts come from build-firefox-beta and are not in this file list"
+              ;;
+            release)
+              files="$(printf '%s\n' \
+                artifacts/files/chrome.crx \
+                artifacts/files/chrome.zip \
+                artifacts/files/edge.zip \
+                artifacts/files/firefox.zip \
+                artifacts/files/source.zip \
+                artifacts/files/update.xml \
+                artifacts/files/approval-notes.txt)"
+              coverage="all channel artifacts, produced by this job: store uploads plus the assets attached to both GitHub Releases"
+              ;;
+            *)
+              echo "::error::Unexpected release channel '${CHANNEL}'; expected beta or release"
+              exit 1
+              ;;
+          esac
+          {
+            echo "version=${version}"
+            echo 'files<<PREVIEW_FILES_EOF'
+            printf '%s\n' "$files"
+            echo 'PREVIEW_FILES_EOF'
+            echo "coverage=${coverage}"
+          } >> "$GITHUB_OUTPUT"
+
+      # `@master` is the project convention for ext-shared-actions
+      # references; the action is maintained and tested there.
+      - name: Show release contents
+        uses: AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master
+        with:
+          version: ${{ steps.preview.outputs.version }}
+          tag: ${{ needs.tag.outputs.tag }}
+          notes: ${{ needs.tag.outputs.changelog }}
+          files: ${{ steps.preview.outputs.files }}
+          changelog-path: CHANGELOG.md
+          # The tag exists before this job starts (the build needs it), so the
+          # changelog link resolves for the reviewer.
+          changelog-ref: ${{ needs.tag.outputs.tag }}
+          product: AdGuard Browser Assistant
+          extra-summary-rows: |
+            | Channel | `${{ needs.tag.outputs.release-channel }}` |
+            | Approval | per-deploy environments: `beta-static`, `chrome-webstore-beta` / `chrome-webstore-release`, `firefox-amo-release`, `edge-addons-release`, `github-release` (public draft) |
+            | Not gated | `tag` (git tag push) completes before this preview; `gh-release` (private release of record) has no environment; `build-firefox-beta` (AMO signing on beta) runs in parallel |
+            | Coverage | ${{ steps.preview.outputs.coverage }} |
+
     outputs:
       channel: ${{ needs.tag.outputs.release-channel }}
       approval-notes: ${{ steps.approval-notes.outputs.notes }}

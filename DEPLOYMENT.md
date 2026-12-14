@@ -100,7 +100,8 @@ manually via `workflow_dispatch`.
    `CHANGELOG.md` and creates `v<version>` / `v<version>-beta.N`.
 2. **Build** — Injects the version into `package.json`, fetches the
    channel CRX certificate from Vault, builds
-   `build-{beta|release}-output`.
+   `build-{beta|release}-output`, and ends with the release contents
+   preview (see [Release contents preview](#release-contents-preview)).
 3. **Beta static Chrome** — `deploy-to-static.yml` →
    `browser-assistant-webext-chrome-beta`.
 4. **Chrome Web Store** — `deploy-to-chrome-web-store.yml` (beta or
@@ -128,6 +129,46 @@ manually via `workflow_dispatch`.
     release of record (step 8) is already published. Attaching the signed
     Firefox beta assets preserves the draft state.
 
+#### Release contents preview
+
+The `build` job ends with the shared
+`AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master`
+action (maintained there; the workflow tracks `master` by project
+convention), fed by a `Resolve release preview` step. It prints the
+`Release contents` / `Release notes` / `Changelog` annotations and the
+`Release contents` job summary before the deploy jobs that ship these
+files run. The approvals sit on the deploy environments: `beta-static`
+(the Chrome half; the beta Firefox half comes from `build-firefox-beta`),
+`chrome-webstore-beta` / `chrome-webstore-release`, `firefox-amo-release`,
+`edge-addons-release`, and `github-release` for the public draft.
+`gh-release` (the private release of record) has no environment.
+
+Inputs:
+
+- `version` — the numeric manifest version read from
+  `artifacts/files/update.xml`. The tag hides the store version on beta:
+  `1.4.27-beta.1` becomes `1.4.27.1`, with the beta number as a fourth
+  component (see [Version Tagging](#version-tagging)). The tag version is
+  the fallback when the file cannot be read.
+- `tag`, `notes` — outputs of the `tag` job. The changelog link uses the
+  tag: it exists before the build starts, because the build needs it.
+- `files` — a hand-maintained list of the files the channel publishes, one
+  selector per file. The action warns for a selector that does not exist,
+  so a missing artifact is reported before the approval; a directory scan
+  would hide it. Beta lists the three Chrome files. Release lists all
+  seven, including `approval-notes.txt`, which is attached to the private
+  release of record and to the public draft and is sent to AMO as the
+  approval notes, so it is a real release asset. The beta Firefox files
+  come from the parallel `build-firefox-beta` job, cannot be selected from
+  the build workspace, and are named in the `Coverage` summary row
+  instead.
+- `extra-summary-rows` — the channel, the approval gates, the ungated
+  jobs, and the coverage text. The action renders these rows raw, so they
+  stay trusted configuration.
+
+The preview is fail-closed: if it cannot produce the summary, the run
+stops before any deploy job, and no approval is requested.
+
 ### Failure recovery
 
 - Prefer **Re-run failed jobs**, not **Re-run all jobs**. Re-running
@@ -136,6 +177,10 @@ manually via `workflow_dispatch`.
 - AMO listed/sign can stay pending after a job timeout. Re-run the
   Firefox job later; a duplicate-version rejection usually means the
   first submission is still in review.
+- If the release-contents preview fails (`Resolve release preview` or the
+  shared `Show release contents` action), no deploy job starts and no
+  environment approval is requested. Fix the reported error and re-run the
+  failed job. The tag already exists, and no store received anything.
 - Publish runs are serialized (`cancel-in-progress: false`). A hung
   Firefox sign holds the next publish until it finishes or times out
   (job cap 180 minutes).
@@ -175,6 +220,7 @@ Release PR merged to master
   └─► publish-release.yml
         ├─ tag-from-changelog.yml
         ├─ build (Chrome [+ Edge/Firefox zip on release])
+        │    └─ release contents preview (before every approval)
         ├─ beta: deploy-static chrome
         ├─ Chrome Web Store
         ├─ release: AMO listed + Edge Add-ons
