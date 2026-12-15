@@ -100,7 +100,8 @@ manually via `workflow_dispatch`.
    `CHANGELOG.md` and creates `v<version>` / `v<version>-beta.N`.
 2. **Build** — Injects the version into `package.json`, fetches the
    channel CRX certificate from Vault, builds
-   `build-{beta|release}-output`.
+   `build-{beta|release}-output`, and ends with the release contents
+   preview (see [Release contents preview](#release-contents-preview)).
 3. **Beta static Chrome** — `deploy-to-static.yml` →
    `browser-assistant-webext-chrome-beta`.
 4. **Chrome Web Store** — `deploy-to-chrome-web-store.yml` (beta or
@@ -128,6 +129,52 @@ manually via `workflow_dispatch`.
     release of record (step 8) is already published. Attaching the signed
     Firefox beta assets preserves the draft state.
 
+#### Release contents preview
+
+The `build` job ends with the shared
+`AdGuardSoftwareLimited/ext-shared-actions` action at
+`.github/actions/show-release-contents@master` (maintained there; the
+workflow tracks `master` by project convention), fed by a `Resolve
+release preview` step. It prints the
+`Release contents` / `Release notes` / `Changelog` annotations and the
+`Release contents` job summary before the deploy jobs that ship these
+files run. The approvals sit on the deploy environments: `beta-static`
+(the Chrome half; the beta Firefox half comes from `build-firefox-beta`),
+`chrome-webstore-beta` / `chrome-webstore-release`, `firefox-amo-release`,
+`edge-addons-release`, and `github-release` for the public draft.
+`gh-release` (the private release of record) has no environment.
+
+Inputs:
+
+- `version` — the numeric manifest version read from
+  `artifacts/files/update.xml`. The tag hides the store version on beta:
+  `1.4.27-beta.1` becomes `1.4.27.1`, with the beta number as a fourth
+  component (see [Version Tagging](#version-tagging)). A missing or
+  unparsable manifest fails the preview: falling back to the tag version
+  would show a version no store receives.
+- `tag`, `notes` — outputs of the `tag` job. The changelog link uses the
+  tag: it exists before the build starts, because the build needs it.
+- `files` — a hand-maintained list of the files the channel publishes, one
+  selector per file. The action warns for a selector that does not exist,
+  so a missing artifact is reported before the approval; a directory scan
+  would hide it. A one-way check fails the preview when `artifacts/files`
+  holds a file that no selector lists. Beta lists the three Chrome files.
+  Release lists all seven, including `approval-notes.txt`, which is
+  attached to the private release of record and to the public draft and is
+  sent to AMO as the approval notes, so it is a real release asset. The
+  beta Firefox files come from the parallel `build-firefox-beta` job,
+  cannot be selected from the build workspace, and are named in the
+  `Coverage` summary row instead.
+- `extra-summary-rows` — the channel, the approval gates, the ungated
+  jobs, and the coverage text. The action renders these rows raw, so they
+  stay trusted configuration.
+
+The preview is fail-closed for every deploy that depends on `build`: if it
+cannot produce the summary, those jobs are skipped and no approval is
+requested for them. The parallel beta Firefox path (`build-firefox-beta` →
+`deploy-static-firefox`) does not depend on this job and still requests
+its `beta-static` approval.
+
 ### Failure recovery
 
 - Prefer **Re-run failed jobs**, not **Re-run all jobs**. Re-running
@@ -136,6 +183,14 @@ manually via `workflow_dispatch`.
 - AMO listed/sign can stay pending after a job timeout. Re-run the
   Firefox job later; a duplicate-version rejection usually means the
   first submission is still in review.
+- If the release-contents preview fails (`Resolve release preview` or the
+  shared `Show release contents` action), every deploy that needs `build`
+  is skipped and no approval is requested for it. The parallel beta
+  Firefox path still deploys and asks for its `beta-static` approval. Fix
+  the reported error and start a new run at the fixed ref: a re-run reuses
+  the original commit and workflow file, so it only helps with transient
+  failures or a fix in the shared action. The tag already exists, and no
+  store received the build files.
 - Publish runs are serialized (`cancel-in-progress: false`). A hung
   Firefox sign holds the next publish until it finishes or times out
   (job cap 180 minutes).
@@ -175,6 +230,7 @@ Release PR merged to master
   └─► publish-release.yml
         ├─ tag-from-changelog.yml
         ├─ build (Chrome [+ Edge/Firefox zip on release])
+        │    └─ release contents preview (before the approvals for these files)
         ├─ beta: deploy-static chrome
         ├─ Chrome Web Store
         ├─ release: AMO listed + Edge Add-ons
@@ -199,13 +255,15 @@ notes, gitignore excludes for Docker).
 
 ## Build Artifacts
 
-Exact file lists live in the Dockerfile `*-output` stages and
-`publish-release.yml` upload steps. Conceptually:
+Exact file lists live in the Dockerfile `*-output` stages, the
+`publish-release.yml` upload steps, and the `Resolve release preview`
+selectors. Conceptually:
 
 - **Beta Chrome** — `chrome.crx`, `chrome.zip`, `update.xml`
 - **Beta Firefox** — `firefox.xpi`, `firefox.zip`, `update.json`
-- **Release** — `chrome.zip` / `chrome.crx`, `edge.zip`, `firefox.zip`,
-  `source.zip`, `approval-notes.txt`
+- **Release** — `chrome.crx`, `chrome.zip`, `edge.zip`, `firefox.zip`,
+  `source.zip`, `update.xml`, `approval-notes.txt` (the same seven files
+  the preview lists)
 - **CI** — unsigned `chrome.zip`, `firefox.zip`, `edge.zip`
 
 ## Version Tagging
