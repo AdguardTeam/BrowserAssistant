@@ -283,9 +283,9 @@ jobs:
           # the preview. A listed selector that does not exist still only
           # warns through the action, because the upload steps enforce their
           # own artifacts.
-          unlisted="$(comm -13 \
+          unlisted="$(LC_ALL=C comm -13 \
             <(printf '%s\n' "$files" | sed 's#^artifacts/files/##' | LC_ALL=C sort) \
-            <(find artifacts/files -maxdepth 1 -type f | sed 's#^artifacts/files/##' | LC_ALL=C sort) \
+            <(find artifacts/files -type f | sed 's#^artifacts/files/##' | LC_ALL=C sort) \
             | awk 'NF')"
           if [[ -n "${unlisted}" ]]; then
             echo "::error::Files in artifacts/files missing from the preview list: $(printf '%s' "${unlisted}" | tr '\n' ' ')"

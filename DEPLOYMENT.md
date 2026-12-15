@@ -132,9 +132,10 @@ manually via `workflow_dispatch`.
 #### Release contents preview
 
 The `build` job ends with the shared
-`AdGuardSoftwareLimited/ext-shared-actions/.github/actions/show-release-contents@master`
-action (maintained there; the workflow tracks `master` by project
-convention), fed by a `Resolve release preview` step. It prints the
+`AdGuardSoftwareLimited/ext-shared-actions` action at
+`.github/actions/show-release-contents@master` (maintained there; the
+workflow tracks `master` by project convention), fed by a `Resolve
+release preview` step. It prints the
 `Release contents` / `Release notes` / `Changelog` annotations and the
 `Release contents` job summary before the deploy jobs that ship these
 files run. The approvals sit on the deploy environments: `beta-static`
@@ -186,8 +187,10 @@ its `beta-static` approval.
   shared `Show release contents` action), every deploy that needs `build`
   is skipped and no approval is requested for it. The parallel beta
   Firefox path still deploys and asks for its `beta-static` approval. Fix
-  the reported error and re-run the failed job: the tag already exists,
-  and no store received the build files.
+  the reported error and start a new run at the fixed ref: a re-run reuses
+  the original commit and workflow file, so it only helps with transient
+  failures or a fix in the shared action. The tag already exists, and no
+  store received the build files.
 - Publish runs are serialized (`cancel-in-progress: false`). A hung
   Firefox sign holds the next publish until it finishes or times out
   (job cap 180 minutes).
