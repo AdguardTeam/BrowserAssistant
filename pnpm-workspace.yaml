@@ -10,3 +10,12 @@ minimumReleaseAgeExclude:
 # tree. The key must be camelCase here; the kebab-case form is
 # silently ignored by the resolver.
 autoInstallPeers: false
+
+# Only husky and the optional macOS package fsevents declare install
+# scripts in this tree. Keep their scripts disabled to preserve the
+# pnpm 10 behaviour, which ignored these builds. Every key must be listed:
+# pnpm 12 fails the install on unlisted builds.
+allowBuilds:
+  husky: false
+  # fsevents@2.3.3 ships a prebuilt binary; skip node-gyp rebuild on macOS.
+  fsevents: false

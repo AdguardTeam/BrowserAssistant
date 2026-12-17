@@ -4,6 +4,9 @@
     "description": "AdGuard browser extension",
     "author": "adguard@adguard.com",
     "license": "LGPL-3.0",
+    "engines": {
+        "pnpm": ">=12.26.0 <13"
+    },
     "scripts": {
         "lint": "pnpm lint:code && pnpm lint:types",
         "lint:code": "eslint --cache . --ext .ts,.tsx,.js",

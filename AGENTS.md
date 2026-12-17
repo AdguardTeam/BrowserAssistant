@@ -60,6 +60,7 @@ source of truth for all filtering state.
 
 ```text
 ├── package.json            # Scripts and dependencies (pnpm)
+├── pnpm-workspace.yaml     # pnpm 12 workspace settings (age, peers, builds)
 ├── constants.js            # Minimum supported browser versions
 ├── vitest.config.ts        # Vitest configuration for the unit suites
 ├── tsconfig.json           # TypeScript config (type checking only)

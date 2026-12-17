@@ -1,8 +1,8 @@
-FROM adguard/extension-builder:22.23--0.4.1--0 AS base
+FROM adguard/extension-builder:22.23--0.4.1--1 AS base
 
 WORKDIR /browser-assistant
 
-ENV npm_config_store_dir=/pnpm-store
+ENV pnpm_config_store_dir=/pnpm-store
 
 # ============================================================================
 # Stage: deps
@@ -10,8 +10,10 @@ ENV npm_config_store_dir=/pnpm-store
 # ============================================================================
 FROM base AS deps
 
-# pnpm-workspace.yaml carries install-affecting settings (autoInstallPeers)
-# that must match the lockfile's recorded settings on --frozen-lockfile.
+# package.json, pnpm-lock.yaml, and pnpm-workspace.yaml define the
+# dependency resolution. pnpm-workspace.yaml carries settings enforced by
+# --frozen-lockfile (minimumReleaseAge, autoInstallPeers). allowBuilds
+# applies to local installs; --ignore-scripts skips dependency scripts here.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 RUN --mount=type=cache,target=/pnpm-store,id=browser-assistant-pnpm \
